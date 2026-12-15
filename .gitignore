@@ -1,0 +1,28 @@
+# Unreal Engine generated files and local artifacts
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+.idea/
+
+# Visual Studio / Rider generated files
+*.sln
+*.slnx
+*.suo
+*.user
+*.opensdf
+*.sdf
+*.ipch
+*.pdb
+*.obj
+*.tmp
+*.log
+*.VC.db
+*.VC.opendb
+*.ilk
+*.exp
+
+# OS files
+.DS_Store
+Thumbs.db
