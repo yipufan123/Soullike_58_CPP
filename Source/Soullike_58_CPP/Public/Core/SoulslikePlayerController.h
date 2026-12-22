@@ -4,17 +4,17 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
-#include "SoullikePlayerController.generated.h"
+#include "SoulslikePlayerController.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class SOULLIKE_58_CPP_API ASoullikePlayerController : public APlayerController
+class SOULLIKE_58_CPP_API ASoulslikePlayerController : public APlayerController
 {
 	GENERATED_BODY()
 	
-	ASoullikePlayerController();
+	ASoulslikePlayerController();
 protected:
 	virtual void BeginPlay() override;
 };

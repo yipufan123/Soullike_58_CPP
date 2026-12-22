@@ -4,17 +4,17 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
-#include "SoullikeGameMode.generated.h"
+#include "SoulslikeGameMode.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class SOULLIKE_58_CPP_API ASoullikeGameMode : public AGameModeBase
+class SOULLIKE_58_CPP_API ASoulslikeGameMode : public AGameModeBase
 {
 	GENERATED_BODY()
 	
-	ASoullikeGameMode();
+	ASoulslikeGameMode();
 public:
 	virtual void StartPlay();
 };

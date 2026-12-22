@@ -1,9 +1,9 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "ASC/Attributes/USoulslikeMetaAttributeSet.h"
+#include "ASC/Attributes/SoulslikeMetaAttributeSet.h"
 
-UUSoulslikeMetaAttributeSet::UUSoulslikeMetaAttributeSet()
+USoulslikeMetaAttributeSet::USoulslikeMetaAttributeSet()
 {
 	InitInComingDamage(0.f);
 	InitInComingPoiseDamage(0.f);

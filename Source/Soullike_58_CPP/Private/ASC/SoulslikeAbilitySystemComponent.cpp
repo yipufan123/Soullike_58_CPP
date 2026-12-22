@@ -3,6 +3,8 @@
 
 #include "Soullike_58_CPP/Public/ASC/SoulslikeAbilitySystemComponent.h"
 
+#include "ASC/Abilities/SoulslikeGameplayAbility.h"
+
 
 USoulslikeAbilitySystemComponent::USoulslikeAbilitySystemComponent()
 {
@@ -10,7 +12,7 @@ USoulslikeAbilitySystemComponent::USoulslikeAbilitySystemComponent()
 }
 
 
-//待修改 有问题的方法
+//根据InputTag进行激活能力
 bool USoulslikeAbilitySystemComponent::TryActivateAbilityByInputTag(const FGameplayTag& InputTag)
 {
 	if (!InputTag.IsValid())
@@ -24,12 +26,10 @@ bool USoulslikeAbilitySystemComponent::TryActivateAbilityByInputTag(const FGamep
 		{
 			continue;
 		}
-		
-		if (Spec.DynamicAbilityTags.HasTagExact(InputTag))
+		USoulslikeGameplayAbility* SoulslikeAbility = Cast<USoulslikeGameplayAbility>(Spec.Ability);
+		if (SoulslikeAbility && SoulslikeAbility->InputTag.MatchesTagExact(InputTag))
 		{
-			FGameplayAbilitySpecHandle SpecHandle= Spec.Ability->GetCurrentAbilitySpecHandle();
-			TryActivateAbility(SpecHandle);			
-			return true;
+			return TryActivateAbility(Spec.Handle);			
 		}
 	}
 	

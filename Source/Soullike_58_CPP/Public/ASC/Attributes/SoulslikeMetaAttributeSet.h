@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "AttributeSet.h"
 #include "AbilitySystemComponent.h"
-#include "USoulslikeMetaAttributeSet.generated.h"
+#include "SoulslikeMetaAttributeSet.generated.h"
 
 
 #define ATTRIBUTE_ACCESSORS(ClassName,PropertyName) \
@@ -17,25 +17,25 @@
  * 
  */
 UCLASS()
-class SOULLIKE_58_CPP_API UUSoulslikeMetaAttributeSet : public UAttributeSet
+class SOULLIKE_58_CPP_API USoulslikeMetaAttributeSet : public UAttributeSet
 {
 	GENERATED_BODY()
-	UUSoulslikeMetaAttributeSet();
+	USoulslikeMetaAttributeSet();
 public:
 	
 	//本次受到的伤害值
 	UPROPERTY(BlueprintReadOnly,Category = "Attributes")
 	FGameplayAttributeData InComingDamage;
-	ATTRIBUTE_ACCESSORS(UUSoulslikeMetaAttributeSet,InComingDamage)
+	ATTRIBUTE_ACCESSORS(USoulslikeMetaAttributeSet,InComingDamage)
 	
 	//本次受到的削韧值
 	UPROPERTY(BlueprintReadOnly,Category = "Attributes")
 	FGameplayAttributeData InComingPoiseDamage;
-	ATTRIBUTE_ACCESSORS(UUSoulslikeMetaAttributeSet,InComingPoiseDamage)
+	ATTRIBUTE_ACCESSORS(USoulslikeMetaAttributeSet,InComingPoiseDamage)
 	
 	//本次治疗回复量
 	UPROPERTY(BlueprintReadOnly,Category = "Attributes")
 	FGameplayAttributeData Healing;
-	ATTRIBUTE_ACCESSORS(UUSoulslikeMetaAttributeSet,Healing)
+	ATTRIBUTE_ACCESSORS(USoulslikeMetaAttributeSet,Healing)
 	
 };

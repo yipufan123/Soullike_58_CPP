@@ -22,7 +22,7 @@ class SOULLIKE_58_CPP_API USoulslikeVitalAttributeSet : public UAttributeSet
 {
 	GENERATED_BODY()
 	USoulslikeVitalAttributeSet();
-protected:
+public:
 	//生命值
 	UPROPERTY(BlueprintReadOnly,Category="Health")
 	FGameplayAttributeData Health;
