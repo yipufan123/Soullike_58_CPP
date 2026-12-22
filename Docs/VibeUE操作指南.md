@@ -38,7 +38,7 @@ MCP 由项目根目录 `opencode.json` 声明，opencode 启动时自动连接�
 
 ## 调用接口
 
-本模板基于 UE 5.8 和 VibeUE 5.0 环境中验证过的接口。版本变化时核对实际签名。优先通过 MCP 的 call_tool 查询 ToolsetRegistry.AgentSkillToolset 的 ListSkills 和 GetSkills，按工作领域加载插件技能。用 discover_python_class 查类与方法。项目技能定义流程和验收，插件技能提供接口细节。
+本模板基于 UE 5.8 和 VibeUE 5.0 环境中验证过的接口。版本变化时核对实际签名。优先通过 MCP 的 call_tool 查询 ToolsetRegistry.AgentSkillToolset 的 ListSkills 和 GetSkills，按工作领域加载插件技能。用 discover_python_class 查类与方法。项目技能定义流程和验收，插件技能提供接口细节。需要时按需查阅[VibeUE 官方 Agent 指南快照](VibeUE官方Agent指南.md)；与本文或项目规则冲突时以项目和本文为准。
 
 - 资产查询用 EditorAssetLibrary 或 EditorAssetSubsystem。编辑器和游戏世界分别用 UnrealEditorSubsystem 的 get_editor_world 与 get_game_world。
 - 图表检查依赖 BlueprintService 的 list_graphs、get_nodes_in_graph、get_connections 和 analyze_graph_layout。检查时退出 PIE。修改使用支持的接口，保存后回读。

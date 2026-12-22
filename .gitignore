@@ -5,6 +5,8 @@ Intermediate/
 Saved/
 .vs/
 .idea/
+Content/
+.git/
 
 # Visual Studio / Rider generated files
 *.sln
