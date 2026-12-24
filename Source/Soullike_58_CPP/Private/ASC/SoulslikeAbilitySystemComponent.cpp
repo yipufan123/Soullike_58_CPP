@@ -11,34 +11,130 @@ USoulslikeAbilitySystemComponent::USoulslikeAbilitySystemComponent()
 	PrimaryComponentTick.bCanEverTick = false;
 }
 
-
-//根据InputTag进行激活能力
-bool USoulslikeAbilitySystemComponent::TryActivateAbilityByInputTag(const FGameplayTag& InputTag)
+void USoulslikeAbilitySystemComponent::AbilityInputTagPressed(const FGameplayTag& InputTag)
 {
+	//TryActivateAbilityByInputTag(TargetTag);
 	if (!InputTag.IsValid())
 	{
-		return false;	
+		return;
 	}
 	
-	for (const FGameplayAbilitySpec& Spec:GetActivatableAbilities())
+	for (const FGameplayAbilitySpec& Spec :GetActivatableAbilities())
 	{
-		if (!Spec.Ability || !Spec.IsActive())
+		if (Spec.Ability && Spec.GetDynamicSpecSourceTags().HasTagExact(InputTag))
 		{
-			continue;
-		}
-		USoulslikeGameplayAbility* SoulslikeAbility = Cast<USoulslikeGameplayAbility>(Spec.Ability);
-		if (SoulslikeAbility && SoulslikeAbility->InputTag.MatchesTagExact(InputTag))
-		{
-			return TryActivateAbility(Spec.Handle);			
+			InputPressedSpecHandles.AddUnique(Spec.Handle);
+			InputHeldSpecHandles.AddUnique(Spec.Handle);
 		}
 	}
-	
-	return false;
 }
 
-
-void USoulslikeAbilitySystemComponent::AbilityInputTagPressed(const FGameplayTag& TargetTag)
+void USoulslikeAbilitySystemComponent::AbilityInputTagReleased(const FGameplayTag& InputTag)
 {
-	TryActivateAbilityByInputTag(TargetTag);
+	//TryActivateAbilityByInputTag(TargetTag);
+	if (!InputTag.IsValid())
+	{
+		return;
+	}
+	
+	for (const FGameplayAbilitySpec& Spec :GetActivatableAbilities())
+	{
+		if (Spec.Ability && Spec.GetDynamicSpecSourceTags().HasTagExact(InputTag))
+		{
+			InputReleasedSpecHandles.AddUnique(Spec.Handle);
+			InputHeldSpecHandles.Remove(Spec.Handle);
+		}
+	}
+}
+
+void USoulslikeAbilitySystemComponent::ProcessAbilityInput(float DeltaTime, bool bGamePaused)
+{
+	(void)DeltaTime;
+    if (bGamePaused)
+    {
+        return;
+    }
+
+    TArray<FGameplayAbilitySpecHandle> AbilitiesToActivate;
+    AbilitiesToActivate.Reset();
+
+    // 按住输入持续激活的类型，例如后续的格挡
+    for (const FGameplayAbilitySpecHandle& SpecHandle : InputHeldSpecHandles)
+    {
+        if (const FGameplayAbilitySpec* AbilitySpec = FindAbilitySpecFromHandle(SpecHandle))
+        {
+            if (AbilitySpec->Ability && !AbilitySpec->IsActive())
+            {
+                const USoulslikeGameplayAbility* AbilityCDO =
+                    Cast<USoulslikeGameplayAbility>(AbilitySpec->Ability);
+
+                if (AbilityCDO &&
+                    AbilityCDO->GetActivationPolicy() == ESoulslikeAbilityActivationPolicy::WhileInputActive)
+                {
+                    AbilitiesToActivate.AddUnique(AbilitySpec->Handle);
+                }
+            }
+        }
+    }
+
+    // 本次按下
+    for (const FGameplayAbilitySpecHandle& SpecHandle : InputPressedSpecHandles)
+    {
+        if (FGameplayAbilitySpec* AbilitySpec = FindAbilitySpecFromHandle(SpecHandle))
+        {
+            if (AbilitySpec->Ability)
+            {
+                AbilitySpec->InputPressed = true;
+
+                if (AbilitySpec->IsActive())
+                {
+                    AbilitySpecInputPressed(*AbilitySpec);
+                }
+                else
+                {
+                    const USoulslikeGameplayAbility* AbilityCDO =
+                        Cast<USoulslikeGameplayAbility>(AbilitySpec->Ability);
+
+                    if (AbilityCDO &&
+                        AbilityCDO->GetActivationPolicy() == ESoulslikeAbilityActivationPolicy::OnInputTriggered)
+                    {
+                        AbilitiesToActivate.AddUnique(AbilitySpec->Handle);
+                    }
+                }
+            }
+        }
+    }
+
+    for (const FGameplayAbilitySpecHandle& SpecHandle : AbilitiesToActivate)
+    {
+        TryActivateAbility(SpecHandle);
+    }
+
+    // 本次松开
+    for (const FGameplayAbilitySpecHandle& SpecHandle : InputReleasedSpecHandles)
+    {
+        if (FGameplayAbilitySpec* AbilitySpec = FindAbilitySpecFromHandle(SpecHandle))
+        {
+            if (AbilitySpec->Ability)
+            {
+                AbilitySpec->InputPressed = false;
+
+                if (AbilitySpec->IsActive())
+                {
+                    AbilitySpecInputReleased(*AbilitySpec);
+                }
+            }
+        }
+    }
+
+    InputPressedSpecHandles.Reset();
+    InputReleasedSpecHandles.Reset();
+}
+
+void USoulslikeAbilitySystemComponent::ClearAbilityInput()
+{
+	InputPressedSpecHandles.Reset();
+	InputReleasedSpecHandles.Reset();
+	InputHeldSpecHandles.Reset();
 }
 

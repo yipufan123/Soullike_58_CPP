@@ -25,4 +25,13 @@ namespace SoulslikeGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(Event_Combo_Window, "Event.Combo.Window");
 	UE_DEFINE_GAMEPLAY_TAG(Event_Hit_Received, "Event.Hit.Received");
 	UE_DEFINE_GAMEPLAY_TAG(Event_Death, "Event.Death");
+	
+	
+	UE_DEFINE_GAMEPLAY_TAG(InputTag_Move, "InputTag.Move");
+	UE_DEFINE_GAMEPLAY_TAG(InputTag_Look_Mouse, "InputTag.Look.Mouse");
+	UE_DEFINE_GAMEPLAY_TAG(InputTag_Ability_Test, "InputTag.Ability.Test");
+	UE_DEFINE_GAMEPLAY_TAG(InputTag_Ability_Attack_Light, "InputTag.Ability.Attack.Light");
+	UE_DEFINE_GAMEPLAY_TAG(InputTag_Ability_Dodge, "InputTag.Ability.Dodge");
+	UE_DEFINE_GAMEPLAY_TAG(InputTag_Ability_Guard, "InputTag.Ability.Guard");
+	UE_DEFINE_GAMEPLAY_TAG(InputTag_Interact, "InputTag.Interact");
 }

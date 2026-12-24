@@ -7,7 +7,7 @@
 
 USoulslikeTestAbility::USoulslikeTestAbility()
 {
-	InputTag = SoulslikeGameplayTags::Ability_Test;
+	ActivationPolicy = ESoulslikeAbilityActivationPolicy::OnInputTriggered;
 }
 
 void USoulslikeTestAbility::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
@@ -23,5 +23,5 @@ void USoulslikeTestAbility::ActivateAbility(const FGameplayAbilitySpecHandle Han
 	}
 	
 	UE_LOG(LogTemp, Warning, TEXT("TestAbility is activated by caller %s"),*GetNameSafe(GetAvatarActorFromActorInfo()));
-	EndAbility(Handle, ActorInfo,ActivationInfo,false,true);
+	EndAbility(Handle, ActorInfo,ActivationInfo,false,false);
 }

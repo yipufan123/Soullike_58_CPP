@@ -6,6 +6,16 @@
 #include "Abilities/GameplayAbility.h"
 #include "SoulslikeGameplayAbility.generated.h"
 
+
+UENUM(BlueprintType)
+enum class ESoulslikeAbilityActivationPolicy:uint8 
+{
+	OnInputTriggered UMETA(DisplayName="On Input Triggered"),
+	WhileInputActive UMETA(DisplayName="While Input Active")
+};
+
+
+
 /**
  * 
  */
@@ -16,9 +26,8 @@ class SOULLIKE_58_CPP_API USoulslikeGameplayAbility : public UGameplayAbility
 public:
 	USoulslikeGameplayAbility();
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly,Category = "Soulslike|Input")
-	FGameplayTag InputTag;
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category = "Soulslike|Ability")
+	ESoulslikeAbilityActivationPolicy ActivationPolicy = ESoulslikeAbilityActivationPolicy::OnInputTriggered;
 	
-	
-	FGameplayTag GetInputTag() const {return InputTag;}
+	ESoulslikeAbilityActivationPolicy GetActivationPolicy() const { return ActivationPolicy; }
 };

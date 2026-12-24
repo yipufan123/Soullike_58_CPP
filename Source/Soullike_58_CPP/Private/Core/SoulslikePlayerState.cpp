@@ -9,6 +9,7 @@
 #include "ASC/Attributes/SoulslikePrimaryAttributeSet.h"
 #include "ASC/Attributes/SoulslikeVitalAttributeSet.h"
 #include "ASC/Attributes/SoulslikeMetaAttributeSet.h"
+#include "GameplayTags/SoulslikeGameplayTags.h"
 
 ASoulslikePlayerState::ASoulslikePlayerState()
 {
@@ -35,7 +36,10 @@ void ASoulslikePlayerState::InitializeAbilityForPawn(APawn* Pawn)
 	}
 	
 	bInitialAbilityGranted = true;
-	AbilitySystemComponent->GiveAbility(FGameplayAbilitySpec(USoulslikeTestAbility::StaticClass(),1,INDEX_NONE,this));
+	FGameplayAbilitySpec Spec(USoulslikeTestAbility::StaticClass(),1.f,INDEX_NONE);
+	Spec.GetDynamicSpecSourceTags().AddTag(SoulslikeGameplayTags::InputTag_Ability_Test.GetTag());
+	
+	AbilitySystemComponent->GiveAbility(Spec);
 	
 	UE_LOG(LogTemp, Log, TEXT("[Soulslike] Initial test ability granted: %s"),
 	 *GetNameSafe(USoulslikeTestAbility::StaticClass()));

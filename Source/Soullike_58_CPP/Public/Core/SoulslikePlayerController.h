@@ -17,4 +17,6 @@ class SOULLIKE_58_CPP_API ASoulslikePlayerController : public APlayerController
 	ASoulslikePlayerController();
 protected:
 	virtual void BeginPlay() override;
+	
+	virtual void PostProcessInput(const float DeltaTime, const bool bGamePaused) override;
 };

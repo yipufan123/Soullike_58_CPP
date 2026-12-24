@@ -5,13 +5,14 @@
 
 namespace SoulslikeGameplayTags
 {
-	
+	//能力相关
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Test);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Attack_Light);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Dodge);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Guard);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Interact);
 
+	//状态相关
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Dead);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Invincible);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_HyperArmor);
@@ -22,10 +23,21 @@ namespace SoulslikeGameplayTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Stamina_Lock);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Resting);
 
+	
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_InputBuffer_Open);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_InputBuffer_Close);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_InputBuffer_Consume);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combo_Window);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Hit_Received);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Death);
+	
+	
+	//输入相关
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Move);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Look_Mouse);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Ability_Test);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Ability_Attack_Light);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Ability_Dodge);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Ability_Guard);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(InputTag_Interact);
 }

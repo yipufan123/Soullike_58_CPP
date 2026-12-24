@@ -9,12 +9,6 @@
 
 
 
-#define ATTRIBUTE_ACCESSORS(ClassName, PropertyName) \
-		GAMEPLAYATTRIBUTE_PROPERTY_GETTER(ClassName, PropertyName) \
-		GAMEPLAYATTRIBUTE_VALUE_GETTER(PropertyName) \
-		GAMEPLAYATTRIBUTE_VALUE_SETTER(PropertyName) \
-		GAMEPLAYATTRIBUTE_VALUE_INITTER(PropertyName)
-
 /**
  * 
  */
@@ -28,10 +22,10 @@ public:
 	//攻击力
 	UPROPERTY(BlueprintReadOnly,Category="Attributes")
 	FGameplayAttributeData AttackPower;
-	ATTRIBUTE_ACCESSORS(USoulslikeCombatAttributeSet, AttackPower)
+	ATTRIBUTE_ACCESSORS_BASIC(USoulslikeCombatAttributeSet, AttackPower)
 	
 	//防御力
 	UPROPERTY(BlueprintReadOnly,Category="Attributes")
 	FGameplayAttributeData Defense;
-	ATTRIBUTE_ACCESSORS(USoulslikeCombatAttributeSet, Defense)
+	ATTRIBUTE_ACCESSORS_BASIC(USoulslikeCombatAttributeSet, Defense)
 };
