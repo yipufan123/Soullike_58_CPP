@@ -1,7 +1,7 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
-
-#include "InputAction.h"
 #include "Input/SoulslikeInputConfig.h"
+#include "InputAction.h"
+
 
 
 const UInputAction* USoulslikeInputConfig::FindNativeInputActionForTag(const FGameplayTag& InputTag,

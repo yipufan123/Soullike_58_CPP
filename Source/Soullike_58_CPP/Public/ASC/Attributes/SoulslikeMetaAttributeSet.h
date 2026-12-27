@@ -33,4 +33,6 @@ public:
 	FGameplayAttributeData Healing;
 	ATTRIBUTE_ACCESSORS_BASIC(USoulslikeMetaAttributeSet,Healing)
 	
+	
+	virtual void PostGameplayEffectExecute(const struct FGameplayEffectModCallbackData& Data) override;
 };
