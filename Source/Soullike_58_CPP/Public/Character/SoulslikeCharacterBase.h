@@ -7,6 +7,8 @@
 #include "AbilitySystemInterface.h"
 #include "SoulslikeCharacterBase.generated.h"
 
+class USoulslikeWeaponTraceComponent;
+
 UCLASS()
 class SOULLIKE_58_CPP_API ASoulslikeCharacterBase : public ACharacter,public IAbilitySystemInterface
 {
@@ -14,7 +16,14 @@ class SOULLIKE_58_CPP_API ASoulslikeCharacterBase : public ACharacter,public IAb
 
 public:
 	ASoulslikeCharacterBase();
+	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+	USoulslikeWeaponTraceComponent* GetWeaponTraceComponent() const
+	{
+		return WeaponTraceComponent;
+	}
+
+protected:
 	
-	
-	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const  override;
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Combat")
+	TObjectPtr<USoulslikeWeaponTraceComponent> WeaponTraceComponent;
 };

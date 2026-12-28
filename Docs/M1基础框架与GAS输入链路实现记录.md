@@ -7,7 +7,9 @@
 | 完成阶段 | M1：角色生成 + GAS 初始化 + 属性系统 + 输入链路 + 测试 Ability |
 | 参考工程 | `H:\unreal project\LyraStarterGame`（UE 5.5，仅参考架构模式） |
 | 当前验证 | `Soullike_58_CPPEditor` 编译通过；测试地图 PIE 已跑通移动、镜头和测试 Ability 输入激活 |
-| 关联方案 | [单人首期垂直切片技术方案](单人首期垂直切片技术方案.md) |
+| 关联方案 | [单人首期垂直切片技术方案](单人首期垂直切片技术方案.md) · [M2 攻击与伤害实现记录（进行中）](M2攻击与伤害实现记录.md) |
+
+> **后续变更提示（2026-12-28 读回）**：M1 完成后已开始 M2 部分实现。`USoulslikeTestAbility` 现在会触发一次武器扫掠，`CharacterBase` 新增 `USoulslikeWeaponTraceComponent`，并新增 `UGA_MontageAction`、`UANS_WeaponTrace`、`USoulslikeDamageEffect`/`USoulslikeDamageExecution`、`ASoulslikeEnemy`，TestMap 新增木桩 `BP_Enemy`。M1 链路与属性基础仍沿用；本页 3.x 描述保留 M1 主体，M2 详情与当前缺口见 [M2 攻击与伤害实现记录](M2攻击与伤害实现记录.md)。
 
 ## 1. 本阶段完成概览
 
@@ -93,7 +95,7 @@ DefaultInputComponentClass=/Script/Soullike_58_CPP.SoulslikeInputComponent
 | --- | --- | --- |
 | `USoulslikeAbilitySystemComponent` | `Public/ASC/SoulslikeAbilitySystemComponent.h` | 自定义 ASC：管理按下/松开/按住输入队列，提供 `AbilityInputTagPressed`、`AbilityInputTagReleased`、`ProcessAbilityInput`、`ClearAbilityInput` |
 | `USoulslikeGameplayAbility` | `Public/ASC/Abilities/SoulslikeGameplayAbility.h` | Ability 基类，默认 `InstancedPerActor` + `LocalOnly`；定义 `ESoulslikeAbilityActivationPolicy`（`OnInputTriggered` / `WhileInputActive`） |
-| `USoulslikeTestAbility` | `Public/ASC/Abilities/SoulslikeTestAbility.h` | M1 测试 Ability，激活时输出日志后立即结束 |
+| `USoulslikeTestAbility` | `Public/ASC/Abilities/SoulslikeTestAbility.h` | M1 测试 Ability，激活时输出日志后立即结束；M2 调试中改为触发 `WeaponTraceComponent` 一次扫掠（见 M2 记录） |
 | `USoulslikeVitalAttributeSet` | `Public/ASC/Attributes/SoulslikeVitalAttributeSet.h` | 生命、体力、韧性：`Health/MaxHealth`、`Stamina/MaxStamina`、`Poise/MaxPoise` |
 | `USoulslikePrimaryAttributeSet` | `Public/ASC/Attributes/SoulslikePrimaryAttributeSet.h` | 主属性占位：`Vigor/Mind/Endurance/Strength/Dexterity/Intelligence/Faith/Arcane` |
 | `USoulslikeCombatAttributeSet` | `Public/ASC/Attributes/SoulslikeCombatAttributeSet.h` | 战斗属性：`AttackPower`、`Defense` |
@@ -158,20 +160,22 @@ Private/GameplayTags/SoulslikeGameplayTags.cpp
 - `Input_Move` / `Input_LookMouse` 控制移动和镜头
 - `Input_AbilityInputTagPressed` / `Input_AbilityInputTagReleased` 将 InputTag 转发给 ASC
 
-## 4. 当前内容资产
+## 4. 当前内容资产（2026-12-28 更新）
 
 ```text
 Content/Map/TestMap.umap
 Content/Data/DA_InputConfig.uasset
 Content/Blueprints/Core/BP_NewGameMode.uasset
-Content/Blueprints/Core/BP_SoullikeGameMode.uasset
+Content/Blueprints/Character/BP_PlayerCharacter.uasset
+Content/Blueprints/Character/ABP_SoulslikePlayer.uasset
+Content/Blueprints/Character/Enemies/BP_Enemy.uasset
 ```
 
 说明：
 
-- `TestMap` 是当前默认地图和编辑器启动地图。
-- `DA_InputConfig` 是输入配置资产。
-- 两个 `BP_*GameMode` 蓝图目前不是默认 C++ GameMode 链路的一部分；当前 `GlobalDefaultGameMode` 指向 `/Script/Soullike_58_CPP.SoulslikeGameMode`。
+- `TestMap` 是当前默认地图和编辑器启动地图；其 WorldSettings 的 `DefaultGameMode` 使用 `BP_NewGameMode_C`（父类为 C++ `ASoulslikeGameMode`，DefaultPawn 为 `BP_PlayerCharacter_C`），`Config/DefaultEngine.ini` 的 `GlobalDefaultGameMode` 仍为 `/Script/Soullike_58_CPP.SoulslikeGameMode`。地图中的 `BP_Enemy` 来自 M2 部分实现，出生坐标 `(40, 300, 88)`。
+- `DA_InputConfig` 是输入配置资产，当前映射仍为 `IA_Move`/`IA_Look` 与 `IA_RightHandAttack → InputTag.Ability.Test`。
+- 当前工程自建资产共 6 个；`BP_NewGameMode`/`BP_PlayerCharacter`/`BP_Enemy` 仅作 C++ 类的最小包装与外观/测试入口，`ABP_SoulslikePlayer` 仅有 `DefaultSlot` 到输出姿势，四个蓝图/动画蓝图资产均无连线业务逻辑。新增资产细节见 [M2 攻击与伤害实现记录](M2攻击与伤害实现记录.md)。
 
 ## 5. 验证日志
 
@@ -182,11 +186,12 @@ PIE 中应看到：
 [Soulslike] Initial test ability granted: SoulslikeTestAbility
 ```
 
-按 `IA_RightHandAttack` 后应看到：
+按 `IA_RightHandAttack` 后应看到（M2 调试中 TestAbility 会额外触发一次武器扫掠；玩家外观使用 `BP_PlayerCharacter_C`）：
 
 ```text
 [Soulslike] Ability input pressed: InputTag.Ability.Test
-TestAbility is activated by caller SoulslikePlayerCharacter_0
+[Soulslike] WeaponTrace hit BP_Enemy_C_1
+TestAbility is activated by caller BP_PlayerCharacter_C_0
 ```
 
 常见错误日志：
@@ -210,11 +215,12 @@ TestAbility is activated by caller SoulslikePlayerCharacter_0
 - HUD、UMG、CommonUI 菜单
 - 武器、装备、背包、进度系统
 
-下一步为 M2：轻攻击 Ability、蒙太奇、攻击窗口、武器扫掠和伤害结算。
+M2（轻攻击 Ability、蒙太奇、攻击窗口、武器扫掠和伤害结算）已开始部分实现，当前进度、已验证内容与未完成项见 [M2 攻击与伤害实现记录](M2攻击与伤害实现记录.md)。
 
 ## 7. 相关文档
 
 - [单人首期垂直切片技术方案](单人首期垂直切片技术方案.md)
+- [M2 攻击与伤害实现记录（进行中）](M2攻击与伤害实现记录.md)
 - [C++ + GAS + Lyra 架构设计](Cpp-GAS-Lyra架构设计.md)
 - [核心流程总览](核心流程总览.md)
 - [项目功能模块](项目功能模块.md)

@@ -3,12 +3,15 @@
 
 #include "Character/SoulslikeCharacterBase.h"
 
+#include "Combat/SoulslikeWeaponTraceComponent.h"
 #include "Core/SoulslikePlayerState.h"
 
 
 ASoulslikeCharacterBase::ASoulslikeCharacterBase()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	
+	WeaponTraceComponent = CreateDefaultSubobject<USoulslikeWeaponTraceComponent>("WeaponTraceComponent");
 }
 
 UAbilitySystemComponent* ASoulslikeCharacterBase::GetAbilitySystemComponent() const
