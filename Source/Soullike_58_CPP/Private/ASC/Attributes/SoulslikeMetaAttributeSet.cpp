@@ -5,6 +5,7 @@
 
 #include "GameplayEffectExtension.h"
 #include "ASC/Attributes/SoulslikeVitalAttributeSet.h"
+#include "GameplayTags/SoulslikeGameplayTags.h"
 
 USoulslikeMetaAttributeSet::USoulslikeMetaAttributeSet()
 {
@@ -20,7 +21,12 @@ void USoulslikeMetaAttributeSet::PostGameplayEffectExecute(const struct FGamepla
 	UAbilitySystemComponent* ASC = GetOwningAbilitySystemComponent();
 	if (!ASC) return;
 	
-	
+	if (ASC->HasMatchingGameplayTag(SoulslikeGameplayTags::State_Dead.GetTag()))
+	{
+		SetInComingDamage(0.f);
+		SetInComingPoiseDamage(0.f);
+		return;
+	}
 	
 	if (Data.EvaluatedData.Attribute == GetInComingDamageAttribute())
 	{
@@ -34,13 +40,18 @@ void USoulslikeMetaAttributeSet::PostGameplayEffectExecute(const struct FGamepla
 			{
 				float NewHealth = FMath::Clamp(VitalAttributes->GetHealth()-Damage,0.f,VitalAttributes->GetMaxHealth());
 				ASC->SetNumericAttributeBase(USoulslikeVitalAttributeSet::GetHealthAttribute(), NewHealth);
+				if (NewHealth <= 0.f)
+				{
+					ASC->AddLooseGameplayTag(SoulslikeGameplayTags::State_Dead.GetTag());
+					UE_LOG(LogTemp, Warning,TEXT("[Soulslike] %s died"),
+							 *GetNameSafe(ASC->GetAvatarActor()));
+				}
 				UE_LOG(LogTemp, Log,
 				   TEXT("[Soulslike] %s took %.1f damage, Health=%.1f/%.1f"),
 				   *GetNameSafe(ASC->GetAvatarActor()),
 				   Damage,
 				   NewHealth,
 				   VitalAttributes->GetMaxHealth());
-				
 			}
 		}
 	}

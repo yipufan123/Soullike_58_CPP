@@ -36,13 +36,24 @@ void ASoulslikePlayerState::InitializeAbilityForPawn(APawn* Pawn)
 	}
 	
 	bInitialAbilityGranted = true;
-	FGameplayAbilitySpec Spec(USoulslikeTestAbility::StaticClass(),1.f,INDEX_NONE);
-	Spec.GetDynamicSpecSourceTags().AddTag(SoulslikeGameplayTags::InputTag_Ability_Test.GetTag());
+	// FGameplayAbilitySpec Spec(USoulslikeTestAbility::StaticClass(),1.f,INDEX_NONE);
+	// Spec.GetDynamicSpecSourceTags().AddTag(SoulslikeGameplayTags::InputTag_Ability_Test.GetTag());
 	
+	UClass* LightAttackClass = StaticLoadClass(USoulslikeGameplayAbility::StaticClass(), nullptr,
+		TEXT("/Game/Blueprints/ASC/Abilities/BP_GA_LightAttack.BP_GA_LightAttack_C"));
+	if (!LightAttackClass)
+	{
+		UE_LOG(LogTemp, Warning,
+		TEXT("[Soulslike] Failed to load BP_GA_LightAttack, falling back to TestAbility"));
+		LightAttackClass = USoulslikeTestAbility::StaticClass();
+	}
+	
+	FGameplayAbilitySpec Spec(LightAttackClass,1.f,INDEX_NONE);
+	Spec.GetDynamicSpecSourceTags().AddTag(SoulslikeGameplayTags::InputTag_Ability_Attack_Light.GetTag());
 	AbilitySystemComponent->GiveAbility(Spec);
 	
-	UE_LOG(LogTemp, Log, TEXT("[Soulslike] Initial test ability granted: %s"),
-	 *GetNameSafe(USoulslikeTestAbility::StaticClass()));
+	UE_LOG(LogTemp, Log, TEXT("[Soulslike] Initial ability granted: %s"),
+	 *GetNameSafe(LightAttackClass));
 }
 
 void ASoulslikePlayerState::PostInitializeComponents()

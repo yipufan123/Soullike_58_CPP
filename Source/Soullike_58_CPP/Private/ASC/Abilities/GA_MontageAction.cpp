@@ -4,6 +4,8 @@
 #include "ASC/Abilities/GA_MontageAction.h"
 
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
+#include "ASC/SoulslikeAbilitySystemComponent.h"
+#include "ASC/Attributes/SoulslikeVitalAttributeSet.h"
 
 UGA_MontageAction::UGA_MontageAction()
 {
@@ -22,7 +24,18 @@ void UGA_MontageAction::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 		EndAbility(Handle, ActorInfo, ActivationInfo, false, true);
 		return;
 	}
-
+		
+	if (USoulslikeAbilitySystemComponent* ASC =Cast<USoulslikeAbilitySystemComponent>(GetAbilitySystemComponentFromActorInfo()))
+	{
+		if (const USoulslikeVitalAttributeSet* Vital =
+			ASC->GetSet<USoulslikeVitalAttributeSet>())
+		{
+			UE_LOG(LogTemp, Log,
+				TEXT("[Soulslike] Montage action committed, Stamina=%.1f/%.1f"),
+				Vital->GetStamina(), Vital->GetMaxStamina());
+		}
+	}
+	
 	if (!Montage)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[Soulslike] GA_MontageAction: Montage is null"));

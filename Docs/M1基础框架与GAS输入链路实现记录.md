@@ -9,7 +9,7 @@
 | 当前验证 | `Soullike_58_CPPEditor` 编译通过；测试地图 PIE 已跑通移动、镜头和测试 Ability 输入激活 |
 | 关联方案 | [单人首期垂直切片技术方案](单人首期垂直切片技术方案.md) · [M2 攻击与伤害实现记录（进行中）](M2攻击与伤害实现记录.md) |
 
-> **后续变更提示（2026-12-28 读回）**：M1 完成后已开始 M2 部分实现。`USoulslikeTestAbility` 现在会触发一次武器扫掠，`CharacterBase` 新增 `USoulslikeWeaponTraceComponent`，并新增 `UGA_MontageAction`、`UANS_WeaponTrace`、`USoulslikeDamageEffect`/`USoulslikeDamageExecution`、`ASoulslikeEnemy`，TestMap 新增木桩 `BP_Enemy`。M1 链路与属性基础仍沿用；本页 3.x 描述保留 M1 主体，M2 详情与当前缺口见 [M2 攻击与伤害实现记录](M2攻击与伤害实现记录.md)。
+> **后续变更提示（2026-12-29 读回）**：M1 完成后已开始 M2 部分实现。`CharacterBase` 新增 `USoulslikeWeaponTraceComponent`，并新增 `UGA_MontageAction`、`UANS_WeaponTrace`、`USoulslikeDamageEffect`/`USoulslikeDamageExecution`、`USoulslikeStaminaCostEffect`、`ASoulslikeEnemy`；2026-12-29 起轻攻击由 `BP_GA_LightAttack`（`UGA_MontageAction`）驱动 `AM_Attack_Light` 的 `Light_01` 段，输入映射改为 `InputTag.Ability.Attack.Light`，`USoulslikeTestAbility` 仅作为加载失败回退。M1 链路与属性基础仍沿用；本页 3.x 描述保留 M1 主体，M2 详情与当前缺口见 [M2 攻击与伤害实现记录](M2攻击与伤害实现记录.md)。
 
 ## 1. 本阶段完成概览
 
@@ -141,9 +141,9 @@ Private/GameplayTags/SoulslikeGameplayTags.cpp
 内容资产：
 
 - `/Game/Data/DA_InputConfig`（`Content/Data/DA_InputConfig.uasset`）
-- 当前配置映射：
+- 当前配置映射（2026-12-29 读回）：
   - Native：`IA_Move → InputTag.Move`、`IA_Look → InputTag.Look.Mouse`
-  - Ability：`IA_RightHandAttack → InputTag.Ability.Test`
+  - Ability：`IA_RightHandAttack → InputTag.Ability.Attack.Light`（M1 时为 `InputTag.Ability.Test`，M2 轻攻击接入后已切换）
 
 ### 3.5 Character
 
@@ -160,11 +160,13 @@ Private/GameplayTags/SoulslikeGameplayTags.cpp
 - `Input_Move` / `Input_LookMouse` 控制移动和镜头
 - `Input_AbilityInputTagPressed` / `Input_AbilityInputTagReleased` 将 InputTag 转发给 ASC
 
-## 4. 当前内容资产（2026-12-28 更新）
+## 4. 当前内容资产（2026-12-29 更新）
 
 ```text
 Content/Map/TestMap.umap
 Content/Data/DA_InputConfig.uasset
+Content/Animations/Combat/AM_Attack_Light.uasset
+Content/Blueprints/ASC/Abilities/BP_GA_LightAttack.uasset
 Content/Blueprints/Core/BP_NewGameMode.uasset
 Content/Blueprints/Character/BP_PlayerCharacter.uasset
 Content/Blueprints/Character/ABP_SoulslikePlayer.uasset
@@ -174,43 +176,45 @@ Content/Blueprints/Character/Enemies/BP_Enemy.uasset
 说明：
 
 - `TestMap` 是当前默认地图和编辑器启动地图；其 WorldSettings 的 `DefaultGameMode` 使用 `BP_NewGameMode_C`（父类为 C++ `ASoulslikeGameMode`，DefaultPawn 为 `BP_PlayerCharacter_C`），`Config/DefaultEngine.ini` 的 `GlobalDefaultGameMode` 仍为 `/Script/Soullike_58_CPP.SoulslikeGameMode`。地图中的 `BP_Enemy` 来自 M2 部分实现，出生坐标 `(40, 300, 88)`。
-- `DA_InputConfig` 是输入配置资产，当前映射仍为 `IA_Move`/`IA_Look` 与 `IA_RightHandAttack → InputTag.Ability.Test`。
-- 当前工程自建资产共 6 个；`BP_NewGameMode`/`BP_PlayerCharacter`/`BP_Enemy` 仅作 C++ 类的最小包装与外观/测试入口，`ABP_SoulslikePlayer` 仅有 `DefaultSlot` 到输出姿势，四个蓝图/动画蓝图资产均无连线业务逻辑。新增资产细节见 [M2 攻击与伤害实现记录](M2攻击与伤害实现记录.md)。
+- `DA_InputConfig` 是输入配置资产，当前映射为 `IA_Move → InputTag.Move`、`IA_Look → InputTag.Look.Mouse`、`IA_RightHandAttack → InputTag.Ability.Attack.Light`。
+- 当前工程新增资产共 8 个（含由迁移蒙太奇复制的 `AM_Attack_Light`）；`BP_NewGameMode`/`BP_PlayerCharacter`/`BP_Enemy` 仅作 C++ 类的最小包装与外观/测试入口，`BP_GA_LightAttack` 仅配置 Montage 与 Cost GE，`ABP_SoulslikePlayer` 仅有 `DefaultSlot` 到输出姿势，蓝图/动画蓝图资产均无业务连线。新增资产细节见 [M2 攻击与伤害实现记录](M2攻击与伤害实现记录.md)。
 
 ## 5. 验证日志
 
-PIE 中应看到：
+PIE 中应看到（2026-12-29 起轻攻击已接入；若 `BP_GA_LightAttack` 加载失败会回退测试 Ability）：
 
 ```text
 [Soulslike] GAS registered on PlayerState: ASC=... Health=100.0/100.0 Stamina=100.0/100.0 Poise=50.0/50.0
-[Soulslike] Initial test ability granted: SoulslikeTestAbility
+[Soulslike] Initial ability granted: BP_GA_LightAttack_C
 ```
 
-按 `IA_RightHandAttack` 后应看到（M2 调试中 TestAbility 会额外触发一次武器扫掠；玩家外观使用 `BP_PlayerCharacter_C`）：
+按 `IA_RightHandAttack` 后应看到（玩家外观使用 `BP_PlayerCharacter_C`）：
 
 ```text
-[Soulslike] Ability input pressed: InputTag.Ability.Test
+[Soulslike] Ability input pressed: InputTag.Ability.Attack.Light
+[Soulslike] Montage action committed, Stamina=90.0/100.0
+[Soulslike] Montage action started: AM_Attack_Light
 [Soulslike] WeaponTrace hit BP_Enemy_C_1
-TestAbility is activated by caller BP_PlayerCharacter_C_0
 ```
 
 常见错误日志：
 
 - `[Soulslike] InputComponent is not USoulslikeInputComponent`：`DefaultInput.ini` 未生效或编辑器未重启。
 - `[Soulslike] InputConfig is null`：`DA_InputConfig` 路径或资产类型不对。
-- 只有 `Ability input pressed` 没有激活日志：检查 `DA_InputConfig` 的 AbilityInputActions、PlayerState 授予 Spec 的动态 Tag 是否都是 `InputTag.Ability.Test`，以及 `PlayerController::PostProcessInput` 是否运行。
+- 只有 `Ability input pressed` 没有激活日志：检查 `DA_InputConfig` 的 AbilityInputActions、PlayerState 授予 Spec 的动态 Tag 是否都是 `InputTag.Ability.Attack.Light`，以及 `PlayerController::PostProcessInput` 是否运行。
+- `Failed to load BP_GA_LightAttack, falling back to TestAbility`：`/Game/Blueprints/ASC/Abilities/BP_GA_LightAttack` 缺失或类路径变化，此时会回退到 `USoulslikeTestAbility`。
 
-## 6. 尚未实现（后续阶段）
+## 6. M1 完成时尚未实现（后续阶段，当前状态见 M2 记录）
 
-- 真实轻攻击 Ability、蒙太奇播放
-- C++ `ANS_WeaponTrace`、武器扫掠、命中检测
-- `GE_Damage` 与伤害 `ExecCalc`
-- 体力消耗/回复
+- 真实轻攻击 Ability、蒙太奇播放（2026-12-29 已接入 `BP_GA_LightAttack` + `AM_Attack_Light` `Light_01`）
+- C++ `ANS_WeaponTrace`、武器扫掠、命中检测（已实现基础版本，仅 `Light_01` 挂接）
+- `GE_Damage` 与伤害 `ExecCalc`（已实现最小公式）
+- 体力消耗/回复（已实现固定 -10 消耗，无回复/不足拦截）
 - 闪避无敌帧
 - 输入缓冲与连招系统
-- 格挡、弹反、削韧、硬直
+- 格挡、弹反、削韧、硬直（削韧扣减已实现，破韧/硬直未实现）
 - 敌人角色与 AI、行为树节点
-- 死亡、篝火休息、重生、关卡切换
+- 死亡、篝火休息、重生、关卡切换（已实现 `State.Dead` 标记与死亡后免伤，无死亡表现/重生）
 - 存档系统
 - HUD、UMG、CommonUI 菜单
 - 武器、装备、背包、进度系统
