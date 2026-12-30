@@ -6,6 +6,7 @@
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
 #include "ASC/SoulslikeAbilitySystemComponent.h"
 #include "ASC/Attributes/SoulslikeVitalAttributeSet.h"
+#include "GameplayTags/SoulslikeGameplayTags.h"
 
 UGA_MontageAction::UGA_MontageAction()
 {
@@ -24,6 +25,10 @@ void UGA_MontageAction::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 		EndAbility(Handle, ActorInfo, ActivationInfo, false, true);
 		return;
 	}
+	
+
+	SetStaminaLockApplied(true);
+	
 		
 	if (USoulslikeAbilitySystemComponent* ASC =Cast<USoulslikeAbilitySystemComponent>(GetAbilitySystemComponentFromActorInfo()))
 	{
@@ -62,6 +67,32 @@ void UGA_MontageAction::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 	MontageTask->OnInterrupted.AddDynamic(this,&UGA_MontageAction::OnMontageInterrupted);
 	UE_LOG(LogTemp, Log, TEXT("[Soulslike] Montage action started: %s"), *GetNameSafe(Montage));
 	MontageTask->ReadyForActivation();
+}
+
+void UGA_MontageAction::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
+	const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
+{
+	SetStaminaLockApplied(false);
+	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
+}
+
+void UGA_MontageAction::SetStaminaLockApplied(bool bLock)
+{
+	UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo();
+	if (!ASC)
+	{
+		return;
+	}
+	
+	if (bLock && !bStaminaLockApplied)
+	{
+		ASC->AddLooseGameplayTag(SoulslikeGameplayTags::State_Stamina_Lock.GetTag());
+		bStaminaLockApplied = true;
+	}else if (!bLock && bStaminaLockApplied)
+	{
+		ASC->RemoveLooseGameplayTag(SoulslikeGameplayTags::State_Stamina_Lock.GetTag());
+		bStaminaLockApplied = false;
+	}
 }
 
 void UGA_MontageAction::OnMontageCompleted()

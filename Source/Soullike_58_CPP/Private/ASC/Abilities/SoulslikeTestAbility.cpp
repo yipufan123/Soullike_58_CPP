@@ -5,6 +5,7 @@
 
 
 #include "ASC/SoulslikeAbilitySystemComponent.h"
+#include "ASC/Effects/SoulslikeDamageEffect.h"
 #include "Character/SoulslikeEnemy.h"
 #include "Combat/SoulslikeWeaponTraceComponent.h"
 
@@ -25,14 +26,16 @@ void USoulslikeTestAbility::ActivateAbility(const FGameplayAbilitySpecHandle Han
 		return;
 	}
 	
-	AActor* Avatar = GetAvatarActorFromActorInfo();
-	if (ASoulslikeCharacterBase* Character =Cast<ASoulslikeCharacterBase>(GetAvatarActorFromActorInfo()))
+	
+	if (UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo())
 	{
-		if (USoulslikeWeaponTraceComponent* WeaponTrace =
-					Character->GetWeaponTraceComponent()){
-					
-			WeaponTrace->StartTracing();
-			WeaponTrace->StopTracing();
+		FGameplayEffectContextHandle ContextHandle = ASC->MakeEffectContext();
+		ContextHandle.AddSourceObject(GetAvatarActorFromActorInfo());
+		
+		FGameplayEffectSpecHandle SpecHandle = ASC->MakeOutgoingSpec(USoulslikeDamageEffect::StaticClass(),1.f ,ContextHandle);
+		if (SpecHandle.IsValid())
+		{
+			ASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
 		}
 	}
 	

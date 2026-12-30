@@ -138,3 +138,21 @@ void USoulslikeAbilitySystemComponent::ClearAbilityInput()
 	InputHeldSpecHandles.Reset();
 }
 
+FGameplayAbilitySpecHandle USoulslikeAbilitySystemComponent::GiveAbilityWithInputTag(TSubclassOf<USoulslikeGameplayAbility> AbilityClass,
+	const FGameplayTag& InputTag, int32 Level, UObject* SourceObject)
+{
+	if (!AbilityClass)
+	{
+		return FGameplayAbilitySpecHandle();
+	}
+	
+	FGameplayAbilitySpec AbilityHandle(AbilityClass,Level,INDEX_NONE,SourceObject);
+	
+	if (InputTag.IsValid())
+	{
+		AbilityHandle.GetDynamicSpecSourceTags().AddTag(InputTag);
+	}
+	
+	return GiveAbility(AbilityHandle);
+}
+

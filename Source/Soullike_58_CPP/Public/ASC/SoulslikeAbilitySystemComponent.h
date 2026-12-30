@@ -7,6 +7,8 @@
 #include "SoulslikeAbilitySystemComponent.generated.h"
 
 
+class USoulslikeGameplayAbility;
+
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class SOULLIKE_58_CPP_API USoulslikeAbilitySystemComponent : public UAbilitySystemComponent
 {
@@ -23,6 +25,8 @@ public:
 	
 	void ProcessAbilityInput(float DeltaTime,bool bGamePaused);
 	void ClearAbilityInput();
+	
+	FGameplayAbilitySpecHandle GiveAbilityWithInputTag(TSubclassOf<USoulslikeGameplayAbility> AbilityClass,const FGameplayTag& InputTag,int32 Level =1,UObject* SourceObject = nullptr);
 protected:
 	TArray<FGameplayAbilitySpecHandle> InputPressedSpecHandles;
 	TArray<FGameplayAbilitySpecHandle> InputReleasedSpecHandles;

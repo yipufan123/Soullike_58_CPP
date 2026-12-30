@@ -19,7 +19,11 @@ public:
 	UGA_MontageAction();
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, 
 		const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
+	
+	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, 
+		const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled) override;
 
+	void SetStaminaLockApplied(bool bLock);
 protected:
 	UFUNCTION()
 	void OnMontageCompleted();
@@ -30,7 +34,6 @@ protected:
 	UFUNCTION()
 	void OnMontageInterrupted();
 	
-	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Soulslike|Animation")
 	TObjectPtr<UAnimMontage> Montage;
 
@@ -39,4 +42,6 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Soulslike|Animation")
 	FName StartSection = NAME_None;
+	
+	bool bStaminaLockApplied = false;
 };

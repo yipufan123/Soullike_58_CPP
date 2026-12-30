@@ -6,7 +6,10 @@
 #include "GameFramework/PlayerState.h"
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemInterface.h"
+#include "GameplayTagContainer.h"
+#include "ASC/SoulslikeAbilitySystemComponent.h"
 #include "SoulslikePlayerState.generated.h"
+
 
 class USoulslikeMetaAttributeSet;
 class USoulslikeVitalAttributeSet;
@@ -28,10 +31,12 @@ public:
 	
 	
 	void InitializeAbilityForPawn(APawn* Pawn);
+	
+	void GrantAbilityByPath(const TCHAR* BlueprintPath,const FGameplayTag& InputTag);
 protected:
 	//begin ASC组件
 	UPROPERTY(VisibleAnywhere,Category = "Soulslike")
-	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
+	TObjectPtr<USoulslikeAbilitySystemComponent> AbilitySystemComponent;
 	//end ASC组件
 	
 	//VitalAttributeSet

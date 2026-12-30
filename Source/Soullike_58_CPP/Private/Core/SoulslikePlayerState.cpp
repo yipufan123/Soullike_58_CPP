@@ -9,6 +9,7 @@
 #include "ASC/Attributes/SoulslikePrimaryAttributeSet.h"
 #include "ASC/Attributes/SoulslikeVitalAttributeSet.h"
 #include "ASC/Attributes/SoulslikeMetaAttributeSet.h"
+#include "ASC/Effects/SoulslikeStaminaRegenEffect.h"
 #include "GameplayTags/SoulslikeGameplayTags.h"
 
 ASoulslikePlayerState::ASoulslikePlayerState()
@@ -30,30 +31,61 @@ void ASoulslikePlayerState::InitializeAbilityForPawn(APawn* Pawn)
 		return;
 	}
 	AbilitySystemComponent->InitAbilityActorInfo(this,Pawn);
+	
 	if (bInitialAbilityGranted)
 	{
 		return;
 	}
 	
+	
+	//施加回复体力值的GE
+	FGameplayEffectContextHandle StaminaRegenContextHandle = AbilitySystemComponent->MakeEffectContext();
+	StaminaRegenContextHandle.AddSourceObject(this);
+	
+	FGameplayEffectSpecHandle RegenSpecHandle = AbilitySystemComponent->MakeOutgoingSpec(USoulslikeStaminaRegenEffect::StaticClass(),1.f,StaminaRegenContextHandle);
+	
+	if (RegenSpecHandle.IsValid())
+	{
+		AbilitySystemComponent->ApplyGameplayEffectSpecToSelf(*RegenSpecHandle.Data.Get());
+		UE_LOG(LogTemp, Log, TEXT("[Soulslike] Stamina regen effect applied"));
+	}
+	
+	
 	bInitialAbilityGranted = true;
 	// FGameplayAbilitySpec Spec(USoulslikeTestAbility::StaticClass(),1.f,INDEX_NONE);
 	// Spec.GetDynamicSpecSourceTags().AddTag(SoulslikeGameplayTags::InputTag_Ability_Test.GetTag());
 	
-	UClass* LightAttackClass = StaticLoadClass(USoulslikeGameplayAbility::StaticClass(), nullptr,
-		TEXT("/Game/Blueprints/ASC/Abilities/BP_GA_LightAttack.BP_GA_LightAttack_C"));
-	if (!LightAttackClass)
+	GrantAbilityByPath(TEXT("/Game/Blueprints/ASC/Abilities/BP_GA_LightAttack.BP_GA_LightAttack_C"),SoulslikeGameplayTags::InputTag_Ability_Attack_Light.GetTag());
+	GrantAbilityByPath(TEXT("/Game/Blueprints/ASC/Abilities/BP_GA_Dodge.BP_GA_Dodge_C"),SoulslikeGameplayTags::InputTag_Ability_Dodge.GetTag());
+	AbilitySystemComponent->GiveAbilityWithInputTag(USoulslikeTestAbility::StaticClass(),SoulslikeGameplayTags::InputTag_Ability_Test.GetTag());
+}
+
+void ASoulslikePlayerState::GrantAbilityByPath(const TCHAR* BlueprintPath, const FGameplayTag& InputTag)
+{
+	
+	UClass* AbilityClass = StaticLoadClass(USoulslikeGameplayAbility::StaticClass(), nullptr,
+	BlueprintPath);
+	
+	if (!AbilityClass)
 	{
 		UE_LOG(LogTemp, Warning,
-		TEXT("[Soulslike] Failed to load BP_GA_LightAttack, falling back to TestAbility"));
-		LightAttackClass = USoulslikeTestAbility::StaticClass();
+	   TEXT("[Soulslike] Failed to load ability: %s"),
+	   BlueprintPath);
+		return;
 	}
 	
-	FGameplayAbilitySpec Spec(LightAttackClass,1.f,INDEX_NONE);
-	Spec.GetDynamicSpecSourceTags().AddTag(SoulslikeGameplayTags::InputTag_Ability_Attack_Light.GetTag());
-	AbilitySystemComponent->GiveAbility(Spec);
+	AbilitySystemComponent->GiveAbilityWithInputTag(
+	AbilityClass,
+	InputTag,
+	1,
+	this);
+
+	UE_LOG(LogTemp, Log,
+		TEXT("[Soulslike] Ability granted: %s / %s"),
+		*GetNameSafe(AbilityClass),
+		*InputTag.ToString());
 	
-	UE_LOG(LogTemp, Log, TEXT("[Soulslike] Initial ability granted: %s"),
-	 *GetNameSafe(LightAttackClass));
+	
 }
 
 void ASoulslikePlayerState::PostInitializeComponents()

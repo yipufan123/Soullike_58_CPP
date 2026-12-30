@@ -5,6 +5,7 @@
 
 #include "ASC/Attributes/SoulslikeCombatAttributeSet.h"
 #include "ASC/Attributes/SoulslikeMetaAttributeSet.h"
+#include "GameplayTags/SoulslikeGameplayTags.h"
 
 struct FSoulslikeDamageStatics
 {
@@ -39,7 +40,16 @@ void USoulslikeDamageExecution::Execute_Implementation(const FGameplayEffectCust
 	EvaluateParams.SourceTags = Spec.CapturedSourceTags.GetAggregatedTags();
 	EvaluateParams.TargetTags = Spec.CapturedTargetTags.GetAggregatedTags();
 	
-	
+	UAbilitySystemComponent* TargetASC = ExecutionParams.GetTargetAbilitySystemComponent();
+
+	if (TargetASC &&
+		TargetASC->HasMatchingGameplayTag(SoulslikeGameplayTags::State_Invincible.GetTag()))
+	{
+		UE_LOG(LogTemp, Log,
+			TEXT("[Soulslike] %s is invincible, damage ignored"),
+			*GetNameSafe(TargetASC->GetAvatarActor()));
+		return;
+	}
 	float AttackPower = 0.f;
 	float DefensePower = 0.f;
 	
